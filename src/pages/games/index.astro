@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
-const featuredLinks = ['https://koenraad007.github.io/phaser-tutorial/'];
+const featuredLinks: string[] = [];
 const fallbackThumbnail = '/game-thumbnail.svg';
 ---
 
@@ -108,7 +108,7 @@ const fallbackThumbnail = '/game-thumbnail.svg';
 
   function render(games: Game[]) {
     if (games.length === 0) {
-      status.hidden = true;
+      status.textContent = 'Er zijn nog geen games gevonden via GitHub.';
       return;
     }
     for (const game of games) {

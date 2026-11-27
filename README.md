@@ -6,22 +6,22 @@ Persoonlijke website van **Koen Van Aken**, gehost via GitHub Pages op
 De site is in de eerste plaats een **online cv**: een overzicht van opleidingen,
 werkervaring, vaardigheden, talen en hobby's, met contactgegevens en een foto.
 Het cv kan met één klik als PDF worden geëxporteerd (via de printfunctie van de
-browser, met een aparte A4-printopmaak). Daarnaast is er een **Games**-pagina,
-die voorlopig nog een placeholder is.
+browser, met een aparte A4-printopmaak). Daarnaast is er een **Games**-pagina
+met games uit openbare GitHub-repositories.
 
 ## Pagina's
 
 | Route       | Bestand                         | Inhoud                                                 |
 | ----------- | ------------------------------- | ------------------------------------------------------ |
 | `/home/`  | `src/pages/home/index.astro`  | Het cv (standaardpagina, `/` verwijst hiernaar door) |
-| `/games/` | `src/pages/games/index.astro` | Placeholder voor toekomstige games                     |
+| `/games/` | `src/pages/games/index.astro` | Games uit GitHub en optionele uitgelichte links       |
 | —          | `src/pages/404.astro`         | Foutpagina voor onbestaande adressen                   |
 
 ## Technologie
 
 - [Astro](https://astro.build/): bij elke build wordt elke pagina omgezet naar
-  gewone HTML. Er wordt geen JavaScript naar de browser gestuurd, tenzij een
-  pagina daar zelf om vraagt (bijvoorbeeld later een game).
+  gewone HTML. De gamespagina gebruikt JavaScript in de browser om games en
+  metagegevens op te halen.
 - Elke map of `.astro`-bestand onder `src/pages/` wordt automatisch een pagina.
 - De navigatiebalk, `<head>`-tags en footer staan één keer in
   `src/layouts/BaseLayout.astro`.
@@ -60,10 +60,29 @@ bij wijzigingen.
 
 ## Games toevoegen
 
-De pagina `/games/` toont de lijst met games van `koenraad007`.
-
-De link gaat naar het *Website*-veld van de repo, of anders naar
+De pagina `/games/` toont openbare repositories van `koenraad007` waarvan de
+naam met `iogames-` begint en GitHub Pages ingeschakeld heeft. De link gaat naar
+het *Website*-veld van de repo, of anders naar
 `https://koenraad007.github.io/<repo>/`.
+
+Je kunt ook losse links uitlichten door ze toe te voegen aan `featuredLinks` in
+[`src/pages/games/index.astro`](src/pages/games/index.astro). De pagina leest de
+metagegevens bij een bezoek uit de HTML van elke gelinkte pagina. Voor deze
+browser-fetch moet de gamepagina op hetzelfde origin staan.
+
+Zet deze tags in de `<head>` van een gamepagina. De titel komt uit `<title>`;
+de beschrijving en afbeelding zijn optioneel.
+
+```html
+<title>Game title</title>
+<meta name="description" content="A short description of the game.">
+<meta property="og:description" content="A short description of the game.">
+<meta property="og:image" content="https://example.com/path/to/thumbnail.png">
+```
+
+Voor afbeeldingen worden ook `name="twitter:image"` en relatieve image-URLs
+ondersteund. Als er geen afbeeldingstag is, gebruikt de kaart
+`public/game-thumbnail.svg` als standaardafbeelding.
 
 ## Bouwen en publiceren
 
