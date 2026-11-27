@@ -62,7 +62,7 @@ const isActive = (href: string) => Astro.url.pathname.startsWith(href);
       </div>
     </nav>
     <div class="content"><slot /></div>
-    <footer class="site-footer">&copy; Koen Van Aken 2024</footer>
+    <footer class="site-footer">&copy; Koen Van Aken {new Date().getFullYear()}</footer>
   </body>
 </html>
 
