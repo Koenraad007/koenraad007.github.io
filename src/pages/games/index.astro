@@ -2,11 +2,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 const featuredLinks = ['https://koenraad007.github.io/phaser-tutorial/'];
+const fallbackThumbnail = '/game-thumbnail.svg';
 
 async function readPageMetadata(url: string) {
   try {
     const response = await fetch(url);
-    if (!response.ok) return { title: url, description: '' };
+    if (!response.ok) return { title: url, description: '', image: fallbackThumbnail };
 
     const html = await response.text();
     const titleTag = html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1];
@@ -15,13 +16,18 @@ async function readPageMetadata(url: string) {
       /\b(?:name|property)\s*=\s*(["'])(?:description|og:description)\1/i.test(tag),
     );
     const description = descriptionTag?.match(/\bcontent\s*=\s*(["'])(.*?)\1/i)?.[2];
+    const imageTag = metaTags.find((tag) =>
+      /\b(?:property|name)\s*=\s*(["'])(?:og:image|twitter:image)\1/i.test(tag),
+    );
+    const image = imageTag?.match(/\bcontent\s*=\s*(["'])(.*?)\1/i)?.[2];
 
     return {
       title: decodeHtml(titleTag?.replace(/<[^>]*>/g, '').trim() || url),
       description: decodeHtml(description?.trim() || ''),
+      image: image ? new URL(decodeHtml(image.trim()), url).href : fallbackThumbnail,
     };
   } catch {
-    return { title: url, description: '' };
+    return { title: url, description: '', image: fallbackThumbnail };
   }
 }
 
@@ -65,6 +71,7 @@ const featuredGames = await Promise.all(
   <ul id="game-list">
     {featuredGames.map((game) => (
       <li class="game game-featured">
+        <img class="game-thumbnail" src={game.image} alt="" loading="lazy" />
         <a class="game-link" href={game.url} target="_blank" rel="noopener noreferrer">
           {game.title}
         </a>
@@ -75,6 +82,7 @@ const featuredGames = await Promise.all(
 
   <template id="game-item">
     <li class="game">
+      <img class="game-thumbnail" src={fallbackThumbnail} alt="" loading="lazy" />
       <a class="game-link"></a>
       <p class="game-description"></p>
     </li>
@@ -171,18 +179,17 @@ const featuredGames = await Promise.all(
   .game {
     max-width: 42rem;
     margin-bottom: 1rem;
-    padding: 1.25rem 1.5rem;
-    background: #fff;
-    border: 1px solid rgba(0, 0, 0, 0.12);
-    border-left: 4px solid #5b6ee1;
-    border-radius: 0.5rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    transition: transform 160ms ease, box-shadow 160ms ease;
+    padding: 1rem 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.12);
   }
 
-  .game:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+  .game-thumbnail {
+    display: block;
+    width: 10rem;
+    height: 6rem;
+    margin-bottom: 0.75rem;
+    object-fit: cover;
+    border-radius: 0.25rem;
   }
 
   .game-link {
@@ -195,9 +202,4 @@ const featuredGames = await Promise.all(
     color: #6c757d;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .game {
-      transition: none;
-    }
-  }
 </style>
